@@ -1,12 +1,12 @@
 [submodule "binutils"]
 	path = binutils
 	url = https://github.com/ruyisdk/riscv-binutils.git
-	branch = binutils-2.46
+	branch = binutils-2.47
 	shallow = true
 [submodule "gcc"]
 	path = gcc
 	url = https://github.com/ruyisdk/riscv-gcc.git
-	branch = 16.1
+	branch = 16.2
 	shallow = true
 [submodule "glibc"]
 	path = glibc
