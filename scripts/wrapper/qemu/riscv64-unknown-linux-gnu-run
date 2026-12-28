@@ -1,5 +1,6 @@
 #!/bin/bash
 
+run_args=("$@")
 qemu_args=()
 while [[ "$1" != "" ]]
 do
@@ -12,6 +13,15 @@ done
 
 xlen="$(march-to-cpu-opt --elf-file-path $1 --print-xlen)"
 qemu_cpu="$(march-to-cpu-opt --elf-file-path $1 --print-qemu-cpu)"
+
+# libcaf_shmem starts each image with execve(argv[0], argv, env).
+# Let the supervisor re-enter this wrapper with the original command
+# line.  The images then run the target ELF with their normal argv.
+if [[ -n ${GFORTRAN_NUM_IMAGES:-} && -z ${GFORTRAN_IMAGE_NUM:-} ]] &&
+    LC_ALL=C grep -aFq -- GFORTRAN_IMAGE_NUM "$1"; then
+    qemu_args+=(-0 "$0")
+    set -- "$1" "${run_args[@]}"
+fi
 
 QEMU_CPU="${qemu_cpu}" qemu-riscv${xlen} -r 5.10 "${qemu_args[@]}" \
   -L ${RISC_V_SYSROOT} "$@"
